@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/show_reservation}
+    username: ${SPRING_DATASOURCE_USERNAME:datarize}
+    password: ${SPRING_DATASOURCE_PASSWORD:datarize_secret}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+server:
+  shutdown: graceful
+
+logging:
+  level:
+    root: INFO

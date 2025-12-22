@@ -1,1 +1,52 @@
-services: {}
+services:
+  mysql:
+    container_name: show_reservation_mysql
+    image: 'mysql:8.0'
+    environment:
+      MYSQL_DATABASE: show_reservation
+      MYSQL_ROOT_PASSWORD: datarize_verysecret
+      MYSQL_USER: datarize
+      MYSQL_PASSWORD: datarize_secret
+      TZ: Asia/Seoul
+    ports:
+      - '3306:3306'
+    volumes:
+      - db_data:/var/lib/mysql
+    command:
+      - '--character-set-server=utf8mb4'
+      - '--collation-server=utf8mb4_unicode_ci'
+    healthcheck:
+      test: [ 'CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-u', 'root', '-p$$MYSQL_ROOT_PASSWORD' ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+    networks:
+      - app-network
+
+  app:
+    profiles:
+      - full
+    container_name: show_reservation_app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '8080:8080'
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/show_reservation?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: datarize
+      SPRING_DATASOURCE_PASSWORD: datarize_secret
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  db_data:
