@@ -1,6 +1,7 @@
 package org.datarize.show_reservation.domain;
 
 import java.time.LocalDate;
+import java.time.Period;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -56,5 +57,10 @@ public class User {
         if (birthDate == null) {
             throw new IllegalArgumentException("생년월일은 필수입니다.");
         }
+    }
+
+    public boolean isYouth(final LocalDate referenceDate) {
+        int age = Period.between(birthDate, referenceDate).getYears();
+        return age < 19;
     }
 }

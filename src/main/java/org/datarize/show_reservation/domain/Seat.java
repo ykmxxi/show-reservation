@@ -112,4 +112,20 @@ public class Seat {
         this.heldBy = null;
         this.heldAt = null;
     }
+
+    public void reserve(final User user) {
+        if (!isHeldBy(user)) {
+            throw new IllegalStateException("본인이 임시 배정한 좌석만 예약할 수 있습니다.");
+        }
+        this.status = SeatStatus.RESERVED;
+        this.heldBy = null;
+        this.heldAt = null;
+    }
+
+    public void cancelReservation() {
+        if (status != SeatStatus.RESERVED) {
+            throw new IllegalStateException("예약된 좌석이 아닙니다.");
+        }
+        this.status = SeatStatus.AVAILABLE;
+    }
 }
