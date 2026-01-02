@@ -6,6 +6,8 @@ import org.datarize.show_reservation.domain.Show;
 
 public interface ShowRepository {
 
+    Show save(Show show);
+
     Optional<Show> findById(final Long id);
 
     boolean existsById(final Long id);

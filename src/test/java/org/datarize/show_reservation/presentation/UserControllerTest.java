@@ -3,9 +3,29 @@ package org.datarize.show_reservation.presentation;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
 
 import org.datarize.show_reservation.application.RegisterUserRequest;
+import org.datarize.show_reservation.application.ReservationResponse;
 import org.datarize.show_reservation.application.UserResponse;
+import org.datarize.show_reservation.domain.CardCompany;
+import org.datarize.show_reservation.domain.Position;
+import org.datarize.show_reservation.domain.Reservation;
+import org.datarize.show_reservation.domain.Seat;
+import org.datarize.show_reservation.domain.SeatGrade;
+import org.datarize.show_reservation.domain.SeatStatus;
+import org.datarize.show_reservation.domain.SeatType;
+import org.datarize.show_reservation.domain.Show;
+import org.datarize.show_reservation.domain.User;
+import org.datarize.show_reservation.domain.repository.ReservationRepository;
+import org.datarize.show_reservation.domain.repository.SeatRepository;
+import org.datarize.show_reservation.domain.repository.ShowRepository;
+import org.datarize.show_reservation.domain.repository.UserRepository;
+import org.datarize.show_reservation.infrastructure.jpa.ReservationJpaRepository;
+import org.datarize.show_reservation.infrastructure.jpa.SeatJpaRepository;
+import org.datarize.show_reservation.infrastructure.jpa.ShowJpaRepository;
+import org.datarize.show_reservation.infrastructure.jpa.UserJpaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,6 +50,18 @@ class UserControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private ShowRepository showRepository;
+
+    @Autowired
+    private SeatRepository seatRepository;
+
+    @Autowired
+    private ReservationRepository reservationRepository;
 
     @BeforeEach
     void setUp() {
@@ -155,6 +187,76 @@ class UserControllerTest {
             .body(request)
             .when()
             .post("/api/users")
+            .then()
+            .extract();
+
+        // then
+        assertThat(result.statusCode()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @DisplayName("내 예약 목록을 조회한다.")
+    @Test
+    void getReservations() {
+        // given
+        User user = userRepository.save(new User("user123", "홍길동", LocalDate.of(1990, 1, 15)));
+
+        Show show = showRepository.save(new Show(
+            "레미제라블", 1,
+            LocalDate.of(2026, 12, 25), LocalTime.of(10, 0),
+            true, 150000, 120000, 90000, 60000
+        ));
+
+        Seat seat = seatRepository.save(new Seat(show, new Position(1, 1), SeatGrade.VIP, SeatType.REGULAR, SeatStatus.RESERVED));
+
+        reservationRepository.save(new Reservation(
+            user, show, List.of(seat),
+            150000, 15000, 0, 0, 135000, CardCompany.SHINHAN
+        ));
+
+        // when
+        List<ReservationResponse> result = RestAssuredMockMvc.given()
+            .when()
+            .get("/api/users/{userId}/reservations", user.getUserId())
+            .then()
+            .statusCode(HttpStatus.OK.value())
+            .extract()
+            .body()
+            .jsonPath()
+            .getList(".", ReservationResponse.class);
+
+        // then
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).showTitle()).isEqualTo("레미제라블");
+    }
+
+    @DisplayName("예약이 없으면 빈 목록을 반환한다.")
+    @Test
+    void getReservations_empty() {
+        // given
+        User user = userRepository.save(new User("user123", "홍길동", LocalDate.of(1990, 1, 15)));
+
+        // when
+        List<ReservationResponse> result = RestAssuredMockMvc.given()
+            .when()
+            .get("/api/users/{userId}/reservations", user.getUserId())
+            .then()
+            .statusCode(HttpStatus.OK.value())
+            .extract()
+            .body()
+            .jsonPath()
+            .getList(".", ReservationResponse.class);
+
+        // then
+        assertThat(result).isEmpty();
+    }
+
+    @DisplayName("존재하지 않는 사용자의 예약 조회 시 실패한다.")
+    @Test
+    void getReservations_fail_when_user_not_exists() {
+        // when
+        ExtractableResponse<MockMvcResponse> result = RestAssuredMockMvc.given()
+            .when()
+            .get("/api/users/{userId}/reservations", "nonexistent")
             .then()
             .extract();
 

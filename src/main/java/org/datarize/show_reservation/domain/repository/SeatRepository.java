@@ -10,6 +10,8 @@ import org.datarize.show_reservation.domain.User;
 
 public interface SeatRepository {
 
+    Seat save(Seat seat);
+
     List<Seat> findAllByShow(final Show show);
 
     List<Seat> findAllById(final Iterable<Long> ids);

@@ -6,7 +6,7 @@ import org.datarize.show_reservation.domain.User;
 
 public interface UserRepository {
 
-    User save(final User user);
+    User save(User user);
 
     boolean existsByUserId(final String userId);
 

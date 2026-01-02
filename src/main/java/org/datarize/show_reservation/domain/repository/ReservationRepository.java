@@ -8,7 +8,7 @@ import org.datarize.show_reservation.domain.User;
 
 public interface ReservationRepository {
 
-    Reservation save(final Reservation reservation);
+    Reservation save(Reservation reservation);
 
     List<Reservation> findAllByUser(final User user);
 
