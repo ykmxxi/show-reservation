@@ -84,4 +84,14 @@ public class Reservation {
         this.cardCompany = cardCompany;
         this.reservedAt = LocalDateTime.now();
     }
+
+    public void cancel() {
+        if (show.hasStarted()) {
+            throw new IllegalStateException("공연이 시작된 후에는 예약을 취소할 수 없습니다.");
+        }
+
+        for (Seat seat : seats) {
+            seat.cancelReservation();
+        }
+    }
 }

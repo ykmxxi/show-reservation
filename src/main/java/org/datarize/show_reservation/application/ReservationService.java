@@ -99,4 +99,13 @@ public class ReservationService {
             .map(ReservationResponse::from)
             .toList();
     }
+
+    @Transactional
+    public void cancelReservation(final Long reservationId) {
+        Reservation reservation = reservationRepository.findById(reservationId)
+            .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 예약입니다."));
+
+        reservation.cancel();
+        reservationRepository.delete(reservation);
+    }
 }

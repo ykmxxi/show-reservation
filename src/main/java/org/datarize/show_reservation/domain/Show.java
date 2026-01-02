@@ -1,6 +1,7 @@
 package org.datarize.show_reservation.domain;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 import jakarta.persistence.Column;
@@ -71,5 +72,10 @@ public class Show {
             case S -> sPrice;
             case A -> aPrice;
         };
+    }
+
+    public boolean hasStarted() {
+        LocalDateTime showDateTime = LocalDateTime.of(date, time);
+        return LocalDateTime.now().isAfter(showDateTime);
     }
 }
