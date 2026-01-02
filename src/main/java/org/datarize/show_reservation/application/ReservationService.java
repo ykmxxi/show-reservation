@@ -89,4 +89,14 @@ public class ReservationService {
             .mapToInt(Seat::getPrice)
             .sum();
     }
+
+    @Transactional(readOnly = true)
+    public List<ReservationResponse> findReservationsByUserId(final String userId) {
+        User user = userRepository.findByUserId(userId)
+            .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
+
+        return reservationRepository.findAllByUser(user).stream()
+            .map(ReservationResponse::from)
+            .toList();
+    }
 }
