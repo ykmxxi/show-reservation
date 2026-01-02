@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.LocalDate;
 
+import org.datarize.show_reservation.application.request.RegisterUserRequest;
 import org.datarize.show_reservation.domain.User;
 import org.datarize.show_reservation.domain.repository.UserRepository;
 import org.junit.jupiter.api.DisplayName;

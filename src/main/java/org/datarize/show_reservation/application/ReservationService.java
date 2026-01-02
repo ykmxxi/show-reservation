@@ -2,6 +2,8 @@ package org.datarize.show_reservation.application;
 
 import java.util.List;
 
+import org.datarize.show_reservation.application.request.CreateReservationRequest;
+import org.datarize.show_reservation.application.response.ReservationResponse;
 import org.datarize.show_reservation.domain.DiscountCalculator;
 import org.datarize.show_reservation.domain.Reservation;
 import org.datarize.show_reservation.domain.Seat;

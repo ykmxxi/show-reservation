@@ -1,4 +1,4 @@
-package org.datarize.show_reservation.application;
+package org.datarize.show_reservation.application.response;
 
 import org.datarize.show_reservation.domain.User;
 

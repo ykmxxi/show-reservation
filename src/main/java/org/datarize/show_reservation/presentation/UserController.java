@@ -2,10 +2,10 @@ package org.datarize.show_reservation.presentation;
 
 import java.util.List;
 
-import org.datarize.show_reservation.application.RegisterUserRequest;
-import org.datarize.show_reservation.application.ReservationResponse;
+import org.datarize.show_reservation.application.request.RegisterUserRequest;
+import org.datarize.show_reservation.application.response.ReservationResponse;
 import org.datarize.show_reservation.application.ReservationService;
-import org.datarize.show_reservation.application.UserResponse;
+import org.datarize.show_reservation.application.response.UserResponse;
 import org.datarize.show_reservation.application.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

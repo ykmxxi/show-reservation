@@ -1,5 +1,7 @@
 package org.datarize.show_reservation.application;
 
+import org.datarize.show_reservation.application.request.RegisterUserRequest;
+import org.datarize.show_reservation.application.response.UserResponse;
 import org.datarize.show_reservation.domain.User;
 import org.datarize.show_reservation.domain.repository.UserRepository;
 import org.springframework.stereotype.Service;

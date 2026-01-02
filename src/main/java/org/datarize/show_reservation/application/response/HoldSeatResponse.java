@@ -1,4 +1,4 @@
-package org.datarize.show_reservation.application;
+package org.datarize.show_reservation.application.response;
 
 import java.time.LocalDateTime;
 import java.util.List;

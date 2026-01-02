@@ -2,9 +2,9 @@ package org.datarize.show_reservation.presentation;
 
 import java.util.List;
 
-import org.datarize.show_reservation.application.HoldSeatRequest;
-import org.datarize.show_reservation.application.HoldSeatResponse;
-import org.datarize.show_reservation.application.SeatResponse;
+import org.datarize.show_reservation.application.request.HoldSeatRequest;
+import org.datarize.show_reservation.application.response.HoldSeatResponse;
+import org.datarize.show_reservation.application.response.SeatResponse;
 import org.datarize.show_reservation.application.SeatService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

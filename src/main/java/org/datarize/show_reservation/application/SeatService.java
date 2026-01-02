@@ -5,9 +5,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.datarize.show_reservation.application.request.HoldSeatRequest;
+import org.datarize.show_reservation.application.response.HoldSeatResponse;
+import org.datarize.show_reservation.application.response.SeatResponse;
 import org.datarize.show_reservation.domain.Seat;
 import org.datarize.show_reservation.domain.SeatStatus;
-import org.datarize.show_reservation.domain.SeatType;
 import org.datarize.show_reservation.domain.Show;
 import org.datarize.show_reservation.domain.User;
 import org.datarize.show_reservation.domain.repository.SeatRepository;
