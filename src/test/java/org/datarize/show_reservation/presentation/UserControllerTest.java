@@ -19,6 +19,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
+import io.restassured.module.mockmvc.response.MockMvcResponse;
+import io.restassured.response.ExtractableResponse;
 
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
@@ -62,14 +64,17 @@ class UserControllerTest {
         // given
         RegisterUserRequest request = new RegisterUserRequest("", "홍길동", LocalDate.of(1990, 1, 15));
 
-        // when & then
-        RestAssuredMockMvc.given()
+        // when
+        ExtractableResponse<MockMvcResponse> result = RestAssuredMockMvc.given()
             .contentType(MediaType.APPLICATION_JSON_VALUE)
             .body(request)
             .when()
             .post("/api/users")
             .then()
-            .statusCode(HttpStatus.BAD_REQUEST.value());
+            .extract();
+
+        // then
+        assertThat(result.statusCode()).isEqualTo(HttpStatus.BAD_REQUEST.value());
     }
 
     @DisplayName("이름이 빈 문자열이면 사용자 등록에 실패한다.")
@@ -78,14 +83,17 @@ class UserControllerTest {
         // given
         RegisterUserRequest request = new RegisterUserRequest("user123", "", LocalDate.of(1990, 1, 15));
 
-        // when & then
-        RestAssuredMockMvc.given()
+        // when
+        ExtractableResponse<MockMvcResponse> result = RestAssuredMockMvc.given()
             .contentType(MediaType.APPLICATION_JSON_VALUE)
             .body(request)
             .when()
             .post("/api/users")
             .then()
-            .statusCode(HttpStatus.BAD_REQUEST.value());
+            .extract();
+
+        // then
+        assertThat(result.statusCode()).isEqualTo(HttpStatus.BAD_REQUEST.value());
     }
 
     @DisplayName("생년월일이 null이면 사용자 등록에 실패한다.")
@@ -94,14 +102,17 @@ class UserControllerTest {
         // given
         RegisterUserRequest request = new RegisterUserRequest("user123", "홍길동", null);
 
-        // when & then
-        RestAssuredMockMvc.given()
+        // when
+        ExtractableResponse<MockMvcResponse> result = RestAssuredMockMvc.given()
             .contentType(MediaType.APPLICATION_JSON_VALUE)
             .body(request)
             .when()
             .post("/api/users")
             .then()
-            .statusCode(HttpStatus.BAD_REQUEST.value());
+            .extract();
+
+        // then
+        assertThat(result.statusCode()).isEqualTo(HttpStatus.BAD_REQUEST.value());
     }
 
     @DisplayName("생년월일이 미래 날짜이면 사용자 등록에 실패한다.")
@@ -111,14 +122,17 @@ class UserControllerTest {
         LocalDate futureDate = LocalDate.now().plusDays(1);
         RegisterUserRequest request = new RegisterUserRequest("user123", "홍길동", futureDate);
 
-        // when & then
-        RestAssuredMockMvc.given()
+        // when
+        ExtractableResponse<MockMvcResponse> result = RestAssuredMockMvc.given()
             .contentType(MediaType.APPLICATION_JSON_VALUE)
             .body(request)
             .when()
             .post("/api/users")
             .then()
-            .statusCode(HttpStatus.BAD_REQUEST.value());
+            .extract();
+
+        // then
+        assertThat(result.statusCode()).isEqualTo(HttpStatus.BAD_REQUEST.value());
     }
 
     @DisplayName("이미 존재하는 userId로 등록하면 실패한다.")
@@ -135,13 +149,16 @@ class UserControllerTest {
             .then()
             .statusCode(HttpStatus.CREATED.value());
 
-        // when & then
-        RestAssuredMockMvc.given()
+        // when
+        ExtractableResponse<MockMvcResponse> result = RestAssuredMockMvc.given()
             .contentType(MediaType.APPLICATION_JSON_VALUE)
             .body(request)
             .when()
             .post("/api/users")
             .then()
-            .statusCode(HttpStatus.BAD_REQUEST.value());
+            .extract();
+
+        // then
+        assertThat(result.statusCode()).isEqualTo(HttpStatus.BAD_REQUEST.value());
     }
 }
