@@ -36,8 +36,7 @@ public class ReservationService {
         Show show = showRepository.findById(request.showId())
             .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 공연입니다."));
 
-        List<Seat> heldSeats = seatRepository.findAllByShowAndStatusAndHeldBy(
-            show, SeatStatus.HELD, user);
+        List<Seat> heldSeats = seatRepository.findAllByShowAndStatusAndHeldBy(show, SeatStatus.HELD, user);
 
         validateHeldSeats(heldSeats, user);
 
