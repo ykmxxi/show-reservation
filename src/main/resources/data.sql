@@ -451,3 +451,6 @@ INSERT INTO seat (id, show_id, seat_row, seat_column, grade, type, status) VALUE
 INSERT INTO seat (id, show_id, seat_row, seat_column, grade, type, status) VALUES (398, 1, 20, 18, 'A', 'REGULAR', 'AVAILABLE');
 INSERT INTO seat (id, show_id, seat_row, seat_column, grade, type, status) VALUES (399, 1, 20, 19, 'A', 'COUPLE', 'AVAILABLE');
 INSERT INTO seat (id, show_id, seat_row, seat_column, grade, type, status) VALUES (400, 1, 20, 20, 'A', 'COUPLE', 'AVAILABLE');
+
+-- Initialize version column for optimistic locking
+UPDATE seat SET version = 0 WHERE version IS NULL;

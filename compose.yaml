@@ -38,9 +38,58 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/show_reservation?useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: datarize
       SPRING_DATASOURCE_PASSWORD: datarize_secret
+      JAVA_OPTS: '-Xms512m -Xmx512m'
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+        reservations:
+          cpus: '1'
+          memory: 512M
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://localhost:8080/actuator/health']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
     depends_on:
       mysql:
         condition: service_healthy
+    networks:
+      - app-network
+
+  prometheus:
+    container_name: show_reservation_prometheus
+    image: prom/prometheus:latest
+    ports:
+      - '9090:9090'
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-lifecycle'
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    networks:
+      - app-network
+
+  grafana:
+    container_name: show_reservation_grafana
+    image: grafana/grafana:latest
+    ports:
+      - '3000:3000'
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
     networks:
       - app-network
 
@@ -50,3 +99,5 @@ networks:
 
 volumes:
   db_data:
+  prometheus_data:
+  grafana_data:
