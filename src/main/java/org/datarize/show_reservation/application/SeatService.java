@@ -50,7 +50,7 @@ public class SeatService {
         Show show = showRepository.findById(showId)
             .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 공연입니다."));
 
-        List<Seat> seatsToHold = seatRepository.findAllById(request.seatIds());
+        List<Seat> seatsToHold = seatRepository.findAllByIdWithLock(request.seatIds());
         if (seatsToHold.size() != request.seatIds().size()) {
             throw new IllegalArgumentException("존재하지 않는 좌석이 포함되어 있습니다.");
         }
