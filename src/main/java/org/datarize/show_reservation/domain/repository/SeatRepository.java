@@ -8,9 +8,11 @@ import org.datarize.show_reservation.domain.Show;
 import org.datarize.show_reservation.domain.User;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.QueryHints;
 import org.springframework.data.repository.query.Param;
 
 import jakarta.persistence.LockModeType;
+import jakarta.persistence.QueryHint;
 
 public interface SeatRepository {
 
@@ -20,8 +22,14 @@ public interface SeatRepository {
 
     List<Seat> findAllById(final Iterable<Long> ids);
 
+    /**
+     * 비관적 락으로 좌석 조회
+     * - ORDER BY s.id: 락 획득 순서를 ID 오름차순으로 보장하여 데드락 방지
+     * - lock.timeout = 3000ms: 3초 대기 후 실패 처리 (무한 대기 방지)
+     */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT s FROM Seat s WHERE s.id IN :ids")
+    @QueryHints({@QueryHint(name = "jakarta.persistence.lock.timeout", value = "3000")})
+    @Query("SELECT s FROM Seat s WHERE s.id IN :ids ORDER BY s.id")
     List<Seat> findAllByIdWithLock(@Param("ids") Iterable<Long> ids);
 
     List<Seat> findAllByShowAndHeldBy(final Show show, final User user);
