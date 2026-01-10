@@ -4,6 +4,8 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:datarize}
     password: ${SPRING_DATASOURCE_PASSWORD:datarize_secret}
     driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 100
 
   jpa:
     hibernate:
@@ -20,6 +22,10 @@ spring:
 
 server:
   shutdown: graceful
+  tomcat:
+    threads:
+      max: 500
+    accept-count: 200
 
 logging:
   level:
