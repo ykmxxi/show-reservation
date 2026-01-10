@@ -2,7 +2,7 @@
 
 # Show Reservation - k6 Load Test Runner
 # Usage: ./run-k6-test.sh [scenario] [options]
-# Scenarios: smoke, load, stress, spike
+# Scenarios: smoke, load, stress, spike, concurrency, deadlock
 
 set -e
 
@@ -13,6 +13,8 @@ K6_SCRIPTS_DIR="$PROJECT_DIR/k6/scripts"
 # Default values
 SCENARIO="${1:-smoke}"
 BASE_URL="${BASE_URL:-http://localhost:8080}"
+TARGET_SEAT_ID=""
+SEAT_RANGE=""
 
 # Colors for output
 RED='\033[0;31m'
@@ -33,20 +35,24 @@ print_usage() {
     echo "Usage: $0 [scenario] [options]"
     echo ""
     echo "Scenarios:"
-    echo "  smoke   - Basic smoke test (1 VU, 30s)"
-    echo "  load    - Load test (50 VUs, 3m with ramp)"
-    echo "  stress  - Stress test (100-300 VUs, ~10m)"
-    echo "  spike   - Spike test (500 VUs sudden spike)"
+    echo "  smoke       - Basic smoke test (1 VU, 30s)"
+    echo "  load        - Load test (50 VUs, 3m with ramp)"
+    echo "  stress      - Stress test (100-300 VUs, ~10m)"
+    echo "  spike       - Spike test (500 VUs sudden spike)"
+    echo "  concurrency - 동시성 검증 (50 VUs, 동일 좌석 경쟁)"
+    echo "  deadlock    - 데드락 검증 (20 VUs, 겹치는 좌석 요청)"
     echo ""
     echo "Options:"
-    echo "  --url <base_url>  Set base URL (default: http://localhost:8080)"
-    echo "  --help            Show this help message"
+    echo "  --url <base_url>      Set base URL (default: http://localhost:8080)"
+    echo "  --seat-id <id>        Target seat ID for concurrency test (default: 1)"
+    echo "  --seat-range <s-e>    Seat range for deadlock test (default: 1-10)"
+    echo "  --help                Show this help message"
     echo ""
     echo "Examples:"
     echo "  $0 smoke"
     echo "  $0 load --url http://localhost:8080"
-    echo "  $0 stress"
-    echo "  $0 spike"
+    echo "  $0 concurrency --seat-id 5"
+    echo "  $0 deadlock --seat-range 1-20"
 }
 
 check_k6() {
@@ -100,11 +106,19 @@ while [[ $# -gt 0 ]]; do
             BASE_URL="$2"
             shift 2
             ;;
+        --seat-id)
+            TARGET_SEAT_ID="$2"
+            shift 2
+            ;;
+        --seat-range)
+            SEAT_RANGE="$2"
+            shift 2
+            ;;
         --help|-h)
             print_usage
             exit 0
             ;;
-        smoke|load|stress|spike)
+        smoke|load|stress|spike|concurrency|deadlock)
             SCENARIO="$1"
             shift
             ;;
@@ -138,6 +152,26 @@ case $SCENARIO in
         ;;
     spike)
         run_test "spike-test"
+        ;;
+    concurrency)
+        echo -e "${YELLOW}=== 동시성 검증 테스트 ===${NC}"
+        echo "목적: 동일 좌석에 50명 동시 요청 시 1명만 성공하는지 검증"
+        echo ""
+        SEAT_ID=${TARGET_SEAT_ID:-1}
+        k6 run --env BASE_URL="$BASE_URL" --env TARGET_SEAT_ID="$SEAT_ID" "$K6_SCRIPTS_DIR/concurrency-test.js"
+        ;;
+    deadlock)
+        echo -e "${YELLOW}=== 데드락 검증 테스트 ===${NC}"
+        echo "목적: 겹치는 좌석 요청 시 데드락 없이 처리되는지 검증"
+        echo ""
+        if [ -n "$SEAT_RANGE" ]; then
+            SEAT_START=$(echo $SEAT_RANGE | cut -d'-' -f1)
+            SEAT_END=$(echo $SEAT_RANGE | cut -d'-' -f2)
+        else
+            SEAT_START=1
+            SEAT_END=10
+        fi
+        k6 run --env BASE_URL="$BASE_URL" --env SEAT_START="$SEAT_START" --env SEAT_END="$SEAT_END" "$K6_SCRIPTS_DIR/deadlock-test.js"
         ;;
     *)
         echo -e "${RED}Unknown scenario: $SCENARIO${NC}"
