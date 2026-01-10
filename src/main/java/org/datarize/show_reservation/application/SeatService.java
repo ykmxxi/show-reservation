@@ -18,6 +18,7 @@ import org.datarize.show_reservation.domain.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -46,6 +47,7 @@ public class SeatService {
     private final ShowRepository showRepository;
     private final SeatRepository seatRepository;
     private final UserRepository userRepository;
+    private final EntityManager entityManager;
 
     /**
      * 좌석 조회
@@ -115,6 +117,10 @@ public class SeatService {
             .map(Seat::getId)
             .sorted()
             .toList();
+
+        // 영속성 컨텍스트에서 좌석 엔티티 분리: 비관적 락 조회 시 DB에서 최신 상태를 가져오도록 함
+        existingSeats.forEach(entityManager::detach);
+
         List<Seat> seatsToHold = seatRepository.findAllByIdWithLock(existingIds);
 
         validateSeatsForShow(seatsToHold, show);

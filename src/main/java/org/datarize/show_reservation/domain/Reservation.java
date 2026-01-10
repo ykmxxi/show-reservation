@@ -43,7 +43,7 @@ public class Reservation {
     @JoinTable(
         name = "reservation_seat",
         joinColumns = @JoinColumn(name = "reservation_id"),
-        inverseJoinColumns = @JoinColumn(name = "seat_id")
+        inverseJoinColumns = @JoinColumn(name = "seat_id", unique = true)
     )
     private List<Seat> seats = new ArrayList<>();
 

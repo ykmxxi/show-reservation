@@ -37,7 +37,7 @@ import org.springframework.test.context.ActiveProfiles;
  *
  * 현재 동시성 제어 방식:
  * 1. 비관적 락 (PESSIMISTIC_WRITE): findAllByIdWithLock() 메서드로 좌석 조회 시 행 잠금
- * 2. 낙관적 락 (@Version): Seat 엔티티에 version 필드로 동시 수정 감지
+ * 2. DB UNIQUE 제약: reservation_seat.seat_id에 UNIQUE 제약으로 중복 예약 방지
  */
 @ActiveProfiles("test")
 @SpringBootTest
