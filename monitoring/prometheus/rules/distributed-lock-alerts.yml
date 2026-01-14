@@ -1,0 +1,38 @@
+groups:
+  - name: distributed-lock-alerts
+    rules:
+      - alert: HighLockContentionRate
+        expr: sum(rate(distributed_lock_attempts{result="failure", application="show-reservation"}[5m])) / sum(rate(distributed_lock_attempts{application="show-reservation"}[5m])) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "분산 락 경합률 10% 초과"
+          description: "분산 락 획득 실패율이 {{ $value | humanizePercentage }}로 10%를 초과했습니다. 리소스 경합이 심화되고 있을 수 있습니다."
+
+      - alert: SlowLockAcquisition
+        expr: histogram_quantile(0.95, sum(rate(distributed_lock_wait_time_seconds_bucket{application="show-reservation"}[5m])) by (le)) > 0.5
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "락 대기 시간 P95가 500ms 초과"
+          description: "분산 락 대기 시간 P95가 {{ $value | humanizeDuration }}으로 500ms를 초과했습니다. Redis 또는 네트워크 지연을 확인하세요."
+
+      - alert: LockAcquisitionFailureSpike
+        expr: sum(rate(distributed_lock_attempts{result="failure", application="show-reservation"}[1m])) > 10
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "락 획득 실패 급증 (분당 10회 초과)"
+          description: "분산 락 획득 실패가 분당 {{ $value | printf \"%.0f\" }}회로 급증했습니다. 즉시 확인이 필요합니다."
+
+      - alert: NoLockAttempts
+        expr: absent(distributed_lock_attempts{application="show-reservation"}) == 1
+        for: 10m
+        labels:
+          severity: info
+        annotations:
+          summary: "분산 락 메트릭 없음"
+          description: "10분 동안 분산 락 시도 메트릭이 수집되지 않았습니다. 애플리케이션 상태를 확인하세요."

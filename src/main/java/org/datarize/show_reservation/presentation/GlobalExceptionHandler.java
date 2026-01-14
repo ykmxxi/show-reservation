@@ -1,5 +1,7 @@
 package org.datarize.show_reservation.presentation;
 
+import org.datarize.show_reservation.common.exception.LockAcquisitionFailedException;
+import org.datarize.show_reservation.common.exception.SeatAlreadyTakenException;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -9,6 +11,16 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(LockAcquisitionFailedException.class)
+    public ProblemDetail handleLockAcquisitionFailedException(LockAcquisitionFailedException e) {
+        return ProblemDetail.forStatusAndDetail(e.getErrorCode().getHttpStatus(), e.getMessage());
+    }
+
+    @ExceptionHandler(SeatAlreadyTakenException.class)
+    public ProblemDetail handleSeatAlreadyTakenException(SeatAlreadyTakenException e) {
+        return ProblemDetail.forStatusAndDetail(e.getErrorCode().getHttpStatus(), e.getMessage());
+    }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail handleIllegalArgumentException(IllegalArgumentException e) {

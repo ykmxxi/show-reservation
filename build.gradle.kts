@@ -30,6 +30,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("io.micrometer:micrometer-registry-prometheus")
+    implementation("org.redisson:redisson-spring-boot-starter:3.36.0")
+    implementation("org.springframework.boot:spring-boot-starter-aop")
 
     developmentOnly("org.springframework.boot:spring-boot-docker-compose")
 

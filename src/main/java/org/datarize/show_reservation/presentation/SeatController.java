@@ -5,6 +5,7 @@ import java.util.List;
 import org.datarize.show_reservation.application.request.HoldSeatRequest;
 import org.datarize.show_reservation.application.response.HoldSeatResponse;
 import org.datarize.show_reservation.application.response.SeatResponse;
+import org.datarize.show_reservation.application.SeatFacade;
 import org.datarize.show_reservation.application.SeatService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class SeatController {
 
     private final SeatService seatService;
+    private final SeatFacade seatFacade;
 
     @GetMapping("/{showId}/seats")
     public ResponseEntity<List<SeatResponse>> getSeats(@PathVariable final Long showId) {
@@ -36,7 +38,7 @@ public class SeatController {
         @PathVariable final Long showId,
         @Valid @RequestBody final HoldSeatRequest request
     ) {
-        HoldSeatResponse response = seatService.holdSeats(showId, request);
+        HoldSeatResponse response = seatFacade.holdSeats(showId, request);
 
         return ResponseEntity.ok(response);
     }

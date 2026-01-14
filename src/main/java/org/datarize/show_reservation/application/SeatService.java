@@ -1,10 +1,15 @@
 package org.datarize.show_reservation.application;
 
-import jakarta.persistence.EntityManager;
-import lombok.RequiredArgsConstructor;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 import org.datarize.show_reservation.application.request.HoldSeatRequest;
 import org.datarize.show_reservation.application.response.HoldSeatResponse;
 import org.datarize.show_reservation.application.response.SeatResponse;
+import org.datarize.show_reservation.common.exception.ErrorCode;
+import org.datarize.show_reservation.common.exception.SeatAlreadyTakenException;
 import org.datarize.show_reservation.domain.Seat;
 import org.datarize.show_reservation.domain.SeatStatus;
 import org.datarize.show_reservation.domain.Show;
@@ -13,12 +18,10 @@ import org.datarize.show_reservation.domain.repository.SeatRepository;
 import org.datarize.show_reservation.domain.repository.ShowRepository;
 import org.datarize.show_reservation.domain.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @Service
@@ -31,7 +34,6 @@ public class SeatService {
     private final ShowRepository showRepository;
     private final SeatRepository seatRepository;
     private final UserRepository userRepository;
-    private final EntityManager entityManager;
 
     @Transactional(readOnly = true)
     public List<SeatResponse> findSeatsByShowId(final Long showId) {
@@ -43,53 +45,29 @@ public class SeatService {
             .toList();
     }
 
-    /**
-     * 좌석 임시 배정 (리팩토링: Double-Checked Locking + NOWAIT 적용)
-     */
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public HoldSeatResponse holdSeats(final Long showId, final HoldSeatRequest request) {
         User user = userRepository.findByUserId(request.userId())
             .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
-
         Show show = showRepository.findById(showId)
             .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 공연입니다."));
 
         List<Long> sortedSeatIds = request.seatIds().stream().sorted().toList();
+        List<Seat> seatsToHold = seatRepository.findAllById(sortedSeatIds);
 
-        // --- Double-Checked Locking ---
-        // 1단계 (Check 1 - No Lock): 락 없이 상태를 먼저 확인하여 불필요한 락 시도 회피
-        List<Seat> existingSeats = seatRepository.findAllById(sortedSeatIds);
-        if (existingSeats.size() != sortedSeatIds.size()) {
+        if (seatsToHold.size() != sortedSeatIds.size()) {
             throw new IllegalArgumentException("존재하지 않는 좌석이 포함되어 있습니다.");
         }
-        for (Seat seat : existingSeats) {
-            if (!seat.isAvailable()) {
-                throw new IllegalStateException("이미 선택된 좌석이 포함되어 있습니다. (사전 확인)");
-            }
-        }
 
-        // 영속성 컨텍스트 분리 (JPA 1차 캐시를 무시하고 DB에서 최신 데이터를 가져오기 위함)
-        existingSeats.forEach(entityManager::detach);
-
-        // 2단계 (Check 2 - With Lock): NOWAIT 옵션으로 비관적 락 획득 시도 (즉시 실패)
-        // findAllByIdForUpdateNoWait 호출 시 PESSIMISTIC_WRITE 락이 즉시 실패하면
-        // PessimisticLockingFailureException이 발생하며, 트랜잭션 롤백과 함께 메서드가 종료됨.
-        // 이는 ControllerAdvice에서 409 Conflict 등으로 처리될 수 있음.
-        List<Seat> seatsToHold = seatRepository.findAllByIdForUpdateNoWait(sortedSeatIds);
-
-        // 락 획득 성공 후, 최종 상태 검증 및 비즈니스 로직 처리
-        validateSeatsForShow(seatsToHold, show);
-        validateCoupleSeats(seatsToHold);
-        
-        // 락을 획득한 후의 최종 상태 확인. (non-locking read와 locking read 사이의 경쟁 조건 방어)
         for (Seat seat : seatsToHold) {
             if (!seat.isAvailable()) {
-                throw new IllegalStateException("좌석 선점 경쟁에서 밀렸습니다. 다른 좌석을 선택해주세요.");
+                throw new SeatAlreadyTakenException(ErrorCode.SEAT_ALREADY_TAKEN);
             }
         }
 
-        // 트랜잭션 범위 최소화: 다른 사용자의 기존 임시배정 좌석 해제는 별도 트랜잭션으로 분리 가능
-        // (요구사항에 따라 이 로직을 별도 서비스 메서드로 분리하는 것을 고려)
+        validateSeatsForShow(seatsToHold, show);
+        validateCoupleSeats(seatsToHold);
+
         releaseExistingHolds(show, user);
 
         for (Seat seat : seatsToHold) {
@@ -111,7 +89,7 @@ public class SeatService {
 
         return new HoldSeatResponse(heldSeatInfos, expiresAt);
     }
-    
+
     private void validateSeatsForShow(final List<Seat> seats, final Show show) {
         boolean allBelongToShow = seats.stream()
             .allMatch(seat -> seat.getShow().getId().equals(show.getId()));
@@ -143,9 +121,6 @@ public class SeatService {
             }
         }
     }
-
-    // 이 메서드는 이제 사용되지 않으므로 제거하거나, holdSeats 내부의 로직으로 통합되었습니다.
-    // private void validateSeatsAvailable(final List<Seat> seats, final User user) { ... }
 
     private void releaseExistingHolds(final Show show, final User user) {
         List<Seat> existingHeldSeats = seatRepository.findAllByShowAndStatusAndHeldBy(
