@@ -1,11 +1,10 @@
 package org.datarize.show_reservation.aop;
 
-import io.github.resilience4j.circuitbreaker.CircuitBreaker;
-import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
-import io.micrometer.core.instrument.MeterRegistry;
-import io.micrometer.core.instrument.Timer;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import java.lang.reflect.Method;
+import java.util.Collection;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -16,16 +15,19 @@ import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Component;
 
-import java.lang.reflect.Method;
-import java.util.Collection;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Aspect
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class DistributedLockAspect {
+
     private final RedissonClient redissonClient;
     private final MeterRegistry meterRegistry;
     private final CircuitBreakerRegistry circuitBreakerRegistry;
@@ -46,11 +48,12 @@ public class DistributedLockAspect {
         CircuitBreaker circuitBreaker = circuitBreakerRegistry.circuitBreaker("redisLock");
 
         return circuitBreaker.executeCheckedSupplier(() -> {
-            MethodSignature signature = (MethodSignature) joinPoint.getSignature();
+            MethodSignature signature = (MethodSignature)joinPoint.getSignature();
             Method method = signature.getMethod();
             DistributedLock distributedLock = method.getAnnotation(DistributedLock.class);
 
-            Object keyValue = CustomSpringELParser.getDynamicValue(signature.getParameterNames(), joinPoint.getArgs(), distributedLock.key());
+            Object keyValue = CustomSpringELParser.getDynamicValue(signature.getParameterNames(), joinPoint.getArgs(),
+                distributedLock.key());
 
             if (keyValue instanceof Collection<?> keys) {
                 // Multi-Lock: 데드락 방지를 위해 정렬 후 락 획득
@@ -77,7 +80,8 @@ public class DistributedLockAspect {
         });
     }
 
-    private Object executeWithLock(RLock lock, ProceedingJoinPoint joinPoint, DistributedLock distributedLock, String resource, String keyInfo) throws Throwable {
+    private Object executeWithLock(RLock lock, ProceedingJoinPoint joinPoint, DistributedLock distributedLock,
+        String resource, String keyInfo) throws Throwable {
         long waitStartTime = System.nanoTime();
         long lockAcquiredTime = 0;
 
@@ -87,7 +91,8 @@ public class DistributedLockAspect {
                 // Watchdog 모드: leaseTime 없이 tryLock (자동 갱신)
                 available = lock.tryLock(distributedLock.waitTime(), distributedLock.timeUnit());
             } else {
-                available = lock.tryLock(distributedLock.waitTime(), distributedLock.leaseTime(), distributedLock.timeUnit());
+                available = lock.tryLock(distributedLock.waitTime(), distributedLock.leaseTime(),
+                    distributedLock.timeUnit());
             }
 
             if (!available) {
@@ -127,8 +132,8 @@ public class DistributedLockAspect {
 
     private String extractResourceType(String key) {
         String keyWithoutPrefix = key.startsWith(REDISSON_LOCK_PREFIX)
-                ? key.substring(REDISSON_LOCK_PREFIX.length())
-                : key;
+            ? key.substring(REDISSON_LOCK_PREFIX.length())
+            : key;
         int colonIndex = keyWithoutPrefix.indexOf(':');
         return colonIndex > 0 ? keyWithoutPrefix.substring(0, colonIndex) : keyWithoutPrefix;
     }
@@ -139,18 +144,18 @@ public class DistributedLockAspect {
 
     private void recordLockWaitTime(String resource, long waitTimeNanos) {
         Timer.builder(METRIC_LOCK_WAIT_TIME)
-                .tag(TAG_RESOURCE, resource)
-                .publishPercentileHistogram(true)
-                .register(meterRegistry)
-                .record(waitTimeNanos, TimeUnit.NANOSECONDS);
+            .tag(TAG_RESOURCE, resource)
+            .publishPercentileHistogram(true)
+            .register(meterRegistry)
+            .record(waitTimeNanos, TimeUnit.NANOSECONDS);
     }
 
     private void recordLockHoldTime(String resource, long holdTimeNanos) {
         Timer.builder(METRIC_LOCK_HOLD_TIME)
-                .tag(TAG_RESOURCE, resource)
-                .publishPercentileHistogram(true)
-                .register(meterRegistry)
-                .record(holdTimeNanos, TimeUnit.NANOSECONDS);
+            .tag(TAG_RESOURCE, resource)
+            .publishPercentileHistogram(true)
+            .register(meterRegistry)
+            .record(holdTimeNanos, TimeUnit.NANOSECONDS);
     }
 
     private void recordLockReleaseFailure(String resource) {
