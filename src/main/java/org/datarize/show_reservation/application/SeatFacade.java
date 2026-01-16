@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 public class SeatFacade {
     private final SeatService seatService;
 
-    @DistributedLock(key = "'show:' + #showId")
+    @DistributedLock(key = "#request.seatIds")
     public HoldSeatResponse holdSeats(final Long showId, final HoldSeatRequest request) {
         return seatService.holdSeats(showId, request);
     }

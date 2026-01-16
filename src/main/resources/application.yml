@@ -50,3 +50,13 @@ server:
     threads:
       max: 500
     accept-count: 200
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      redisLock:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
