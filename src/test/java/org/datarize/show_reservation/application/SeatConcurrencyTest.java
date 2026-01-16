@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -196,6 +197,68 @@ class SeatConcurrencyTest {
             exceptions.forEach(Exception::printStackTrace);
         }
         assertThat(failCount.get()).as("Unexpected failures").isEqualTo(0);
+        assertThat(successCount.get()).isEqualTo(numberOfUsers);
+    }
+
+    @DisplayName("같은 공연의 서로 다른 좌석에 대한 동시 임시 배정 요청은 모두 성공한다")
+    @Test
+    void holdSeats_for_different_seats_same_show_all_succeed() throws InterruptedException {
+        // given
+        int numberOfUsers = 5;
+        List<User> users = new ArrayList<>();
+        List<Seat> seats = new ArrayList<>();
+
+        // 같은 공연에 여러 좌석 생성
+        for (int i = 0; i < numberOfUsers; i++) {
+            users.add(userRepository.save(new User(
+                "multi_seat_user" + i, "사용자" + i, LocalDate.of(1990, 1, 1)
+            )));
+            seats.add(seatRepository.save(new Seat(
+                show,  // @BeforeEach에서 생성된 동일 공연
+                new Position(2, i + 1),  // 다른 위치의 좌석
+                SeatGrade.VIP,
+                SeatType.REGULAR,
+                SeatStatus.AVAILABLE
+            )));
+        }
+
+        ExecutorService executorService = Executors.newFixedThreadPool(numberOfUsers);
+        CountDownLatch startLatch = new CountDownLatch(1);  // 동시 시작 보장
+        CountDownLatch endLatch = new CountDownLatch(numberOfUsers);
+        AtomicInteger successCount = new AtomicInteger(0);
+        AtomicInteger failCount = new AtomicInteger(0);
+        List<Exception> exceptions = Collections.synchronizedList(new ArrayList<>());
+
+        // when
+        for (int i = 0; i < numberOfUsers; i++) {
+            final int index = i;
+            executorService.submit(() -> {
+                try {
+                    startLatch.await();  // 모든 스레드가 동시에 시작
+                    HoldSeatRequest request = new HoldSeatRequest(
+                        users.get(index).getUserId(),
+                        List.of(seats.get(index).getId())  // 각자 다른 좌석
+                    );
+                    seatFacade.holdSeats(show.getId(), request);  // 같은 공연
+                    successCount.incrementAndGet();
+                } catch (Exception e) {
+                    failCount.incrementAndGet();
+                    exceptions.add(e);
+                } finally {
+                    endLatch.countDown();
+                }
+            });
+        }
+
+        startLatch.countDown();  // 동시 시작
+        endLatch.await();
+        executorService.shutdown();
+
+        // then
+        if (!exceptions.isEmpty()) {
+            exceptions.forEach(Exception::printStackTrace);
+        }
+        assertThat(failCount.get()).as("서로 다른 좌석이므로 실패 없어야 함").isEqualTo(0);
         assertThat(successCount.get()).isEqualTo(numberOfUsers);
     }
 }
