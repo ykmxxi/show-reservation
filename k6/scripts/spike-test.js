@@ -6,6 +6,7 @@ import { Counter, Rate, Trend } from 'k6/metrics';
 // 1. Refined metrics to distinguish business conflicts from system errors
 const ticketingSuccess = new Counter('ticketing_success');
 const ticketingConflict = new Counter('ticketing_conflict'); // Expected failure (e.g., 409 seat already taken)
+const rateLimitHit = new Counter('rate_limit_hit'); // Expected when rate limit exceeded (429)
 const systemError = new Counter('system_error'); // Unexpected failure (e.g., 500, timeout)
 const responseTime = new Trend('response_time_trend');
 const errorRate = new Rate('error_rate'); // Tracks system errors for threshold
@@ -133,6 +134,10 @@ export default function (data) {
             errorRate.add(1);
         }
 
+    } else if (holdRes.status === 429) {
+        // RATE LIMITED -> Expected when exceeding 5 requests per 10 seconds
+        rateLimitHit.add(1);
+        // Note: Rate limit is expected behavior, not added to error_rate
     } else if (holdRes.status === 409 || holdRes.status === 400) {
         // HOLD CONFLICT -> This is an expected business outcome in a race.
         ticketingConflict.add(1);
@@ -158,6 +163,7 @@ export function handleSummary(data) {
     summary += '╠══════════════════════════════════════════════════════════════╣\n';
     summary += `║ Ticketing Success (2xx):    ${String(metrics.ticketing_success?.values?.count || 0).padStart(30)} ║\n`;
     summary += `║ Ticketing Conflict (4xx):   ${String(metrics.ticketing_conflict?.values?.count || 0).padStart(30)} ║\n`;
+    summary += `║ Rate Limit Hit (429):       ${String(metrics.rate_limit_hit?.values?.count || 0).padStart(30)} ║\n`;
     summary += `║ System Errors (Server/DB):  ${String(metrics.system_error?.values?.count || 0).padStart(30)} ║\n`;
     summary += '╠══════════════════════════════════════════════════════════════╣\n';
     summary += `║ Avg Response Time:          ${String((metrics.response_time_trend?.values?.avg || 0).toFixed(2) + 'ms').padStart(30)} ║\n`;

@@ -15,7 +15,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -48,7 +48,7 @@
       },
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum(rate(distributed_lock_attempts{result=\"success\", application=\"show-reservation\"}[5m])) / sum(rate(distributed_lock_attempts{application=\"show-reservation\"}[5m])) * 100",
           "legendFormat": "Success Rate",
           "refId": "A"
@@ -58,7 +58,7 @@
       "type": "gauge"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
@@ -87,7 +87,7 @@
       },
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum(rate(distributed_lock_attempts{application=\"show-reservation\"}[1m])) * 60",
           "legendFormat": "Attempts/min",
           "refId": "A"
@@ -97,7 +97,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
@@ -126,7 +126,7 @@
       },
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "histogram_quantile(0.95, sum(rate(distributed_lock_wait_time_seconds_bucket{application=\"show-reservation\"}[5m])) by (le))",
           "legendFormat": "P95 Wait Time",
           "refId": "A"
@@ -136,7 +136,7 @@
       "type": "stat"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
@@ -165,7 +165,7 @@
       },
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum(rate(distributed_lock_attempts{result=\"failure\", application=\"show-reservation\"}[1m])) * 60",
           "legendFormat": "Failures/min",
           "refId": "A"
@@ -181,7 +181,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "palette-classic" },
@@ -212,19 +212,19 @@
       },
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum(rate(distributed_lock_attempts{application=\"show-reservation\", resource=~\"$resource\"}[1m]))",
           "legendFormat": "Total Attempts",
           "refId": "A"
         },
         {
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum(rate(distributed_lock_attempts{result=\"success\", application=\"show-reservation\", resource=~\"$resource\"}[1m]))",
           "legendFormat": "Success",
           "refId": "B"
         },
         {
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum(rate(distributed_lock_attempts{result=\"failure\", application=\"show-reservation\", resource=~\"$resource\"}[1m]))",
           "legendFormat": "Failure",
           "refId": "C"
@@ -234,7 +234,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "palette-classic" },
@@ -265,7 +265,7 @@
       },
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by(resource)(rate(distributed_lock_attempts{result=\"failure\", application=\"show-reservation\"}[5m]))",
           "legendFormat": "{{resource}}",
           "refId": "A"
@@ -275,7 +275,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "palette-classic" },
@@ -306,19 +306,19 @@
       },
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "histogram_quantile(0.50, sum(rate(distributed_lock_wait_time_seconds_bucket{application=\"show-reservation\", resource=~\"$resource\"}[5m])) by (le))",
           "legendFormat": "P50",
           "refId": "A"
         },
         {
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "histogram_quantile(0.95, sum(rate(distributed_lock_wait_time_seconds_bucket{application=\"show-reservation\", resource=~\"$resource\"}[5m])) by (le))",
           "legendFormat": "P95",
           "refId": "B"
         },
         {
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "histogram_quantile(0.99, sum(rate(distributed_lock_wait_time_seconds_bucket{application=\"show-reservation\", resource=~\"$resource\"}[5m])) by (le))",
           "legendFormat": "P99",
           "refId": "C"
@@ -328,7 +328,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "palette-classic" },
@@ -363,7 +363,7 @@
       },
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by(result)(increase(distributed_lock_attempts{application=\"show-reservation\"}[1h]))",
           "legendFormat": "{{result}}",
           "refId": "A"
@@ -379,7 +379,7 @@
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "palette-classic" },
@@ -410,7 +410,7 @@
       },
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "sum by(resource)(rate(distributed_lock_attempts{application=\"show-reservation\"}[5m]))",
           "legendFormat": "{{resource}}",
           "refId": "A"
@@ -420,7 +420,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "palette-classic" },
@@ -451,7 +451,7 @@
       },
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
           "expr": "histogram_quantile(0.95, sum by(le, resource)(rate(distributed_lock_wait_time_seconds_bucket{application=\"show-reservation\"}[5m])))",
           "legendFormat": "{{resource}} P95",
           "refId": "A"
@@ -472,7 +472,7 @@
           "text": "All",
           "value": "$__all"
         },
-        "datasource": { "type": "prometheus", "uid": "PBFA97CFB590B2093" },
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
         "definition": "label_values(distributed_lock_attempts{application=\"show-reservation\"}, resource)",
         "hide": 0,
         "includeAll": true,

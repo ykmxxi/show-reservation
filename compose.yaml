@@ -12,6 +12,7 @@ services:
       - '3306:3306'
     volumes:
       - db_data:/var/lib/mysql
+      - ./docker/mysql/init-exporter.sql:/docker-entrypoint-initdb.d/init-exporter.sql:ro
     command:
       - '--character-set-server=utf8mb4'
       - '--collation-server=utf8mb4_unicode_ci'
@@ -106,6 +107,34 @@ services:
       interval: 1s
       timeout: 3s
       retries: 30
+    networks:
+      - app-network
+
+  cadvisor:
+    container_name: show_reservation_cadvisor
+    image: gcr.io/cadvisor/cadvisor:latest
+    ports:
+      - '8081:8080'
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks:
+      - app-network
+
+  mysql-exporter:
+    container_name: show_reservation_mysql_exporter
+    image: prom/mysqld-exporter:latest
+    command:
+      - '--config.my-cnf=/etc/.my.cnf'
+    volumes:
+      - ./docker/mysql-exporter/.my.cnf:/etc/.my.cnf:ro
+    ports:
+      - '9104:9104'
+    depends_on:
+      mysql:
+        condition: service_healthy
     networks:
       - app-network
 
