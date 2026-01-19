@@ -12,13 +12,20 @@ import org.datarize.show_reservation.domain.repository.UserRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 
-@ActiveProfiles("test")
-@Import(UserService.class)
 @DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(UserService.class)
+@TestPropertySource(properties = {
+    "spring.autoconfigure.exclude=org.redisson.spring.starter.RedissonAutoConfiguration,org.redisson.spring.starter.RedissonAutoConfigurationV2",
+    "spring.datasource.url=jdbc:tc:mysql:8.0:///userservicetestdb",
+    "spring.datasource.driver-class-name=org.testcontainers.jdbc.ContainerDatabaseDriver",
+    "spring.jpa.hibernate.ddl-auto=create-drop"
+})
 class UserServiceTest {
 
     @Autowired
