@@ -5,7 +5,8 @@ spring:
     password: datarize_secret
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
-      maximum-pool-size: 100
+      maximum-pool-size: 150
+      connection-timeout: 5000
 
   docker:
     compose:
@@ -60,3 +61,9 @@ resilience4j:
         waitDurationInOpenState: 30s
         permittedNumberOfCallsInHalfOpenState: 3
         automaticTransitionFromOpenToHalfOpenEnabled: true
+  ratelimiter:
+    instances:
+      seatHoldApi:
+        limitForPeriod: 5
+        limitRefreshPeriod: 10s
+        timeoutDuration: 0s

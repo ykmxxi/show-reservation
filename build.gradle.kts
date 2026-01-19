@@ -41,6 +41,7 @@ dependencies {
     implementation("org.redisson:redisson-spring-boot-starter:3.36.0")
     implementation("org.springframework.boot:spring-boot-starter-aop")
     implementation("org.springframework.cloud:spring-cloud-starter-circuitbreaker-resilience4j")
+    implementation("io.github.resilience4j:resilience4j-ratelimiter")
 
     developmentOnly("org.springframework.boot:spring-boot-docker-compose")
 
