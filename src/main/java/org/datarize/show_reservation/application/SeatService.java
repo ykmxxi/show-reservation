@@ -45,7 +45,7 @@ public class SeatService {
             .toList();
     }
 
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public HoldSeatResponse holdSeats(final Long showId, final HoldSeatRequest request) {
         User user = userRepository.findByUserId(request.userId())
             .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
