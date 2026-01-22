@@ -52,6 +52,13 @@ server:
       max: 500
     accept-count: 200
 
+waiting-room:
+  max-active-users: 100
+  active-ttl-seconds: 300
+  estimated-process-time: 30
+  promotion-batch-size: 10
+  promotion-interval-ms: 1000
+
 resilience4j:
   circuitbreaker:
     instances:

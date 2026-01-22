@@ -14,6 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.datarize.show_reservation.application.request.HoldSeatRequest;
 import org.datarize.show_reservation.common.exception.LockAcquisitionFailedException;
+import org.datarize.show_reservation.common.exception.NotInQueueException;
 import org.datarize.show_reservation.common.exception.SeatAlreadyTakenException;
 import org.datarize.show_reservation.domain.Position;
 import org.datarize.show_reservation.domain.Seat;
@@ -39,6 +40,9 @@ class SeatConcurrencyTest extends IntegrationTestSupport {
 
     @Autowired
     private SeatFacade seatFacade;
+
+    @Autowired
+    private WaitingRoomService waitingRoomService;
 
     @Autowired
     private ShowRepository showRepository;
@@ -97,6 +101,11 @@ class SeatConcurrencyTest extends IntegrationTestSupport {
         AtomicInteger successCount = new AtomicInteger(0);
         AtomicInteger failCount = new AtomicInteger(0);
 
+        // 모든 사용자를 대기열에 등록
+        for (User user : users) {
+            waitingRoomService.enterQueue(show.getId(), user.getUserId());
+        }
+
         // when
         for (User user : users) {
             executorService.submit(() -> {
@@ -104,7 +113,7 @@ class SeatConcurrencyTest extends IntegrationTestSupport {
                     HoldSeatRequest request = new HoldSeatRequest(user.getUserId(), List.of(seat.getId()));
                     seatFacade.holdSeats(show.getId(), request);
                     successCount.incrementAndGet();
-                } catch (LockAcquisitionFailedException | SeatAlreadyTakenException e) {
+                } catch (LockAcquisitionFailedException | SeatAlreadyTakenException | NotInQueueException e) {
                     failCount.incrementAndGet();
                 } finally {
                     latch.countDown();
@@ -147,6 +156,11 @@ class SeatConcurrencyTest extends IntegrationTestSupport {
         AtomicInteger successCount = new AtomicInteger(0);
         AtomicInteger failCount = new AtomicInteger(0);
         List<Exception> exceptions = java.util.Collections.synchronizedList(new ArrayList<>());
+
+        // 각 사용자를 해당 공연의 대기열에 등록
+        for (int i = 0; i < numberOfUsers; i++) {
+            waitingRoomService.enterQueue(shows.get(i).getId(), users.get(i).getUserId());
+        }
 
         // when
         for (int i = 0; i < numberOfUsers; i++) {
@@ -207,6 +221,11 @@ class SeatConcurrencyTest extends IntegrationTestSupport {
         AtomicInteger successCount = new AtomicInteger(0);
         AtomicInteger failCount = new AtomicInteger(0);
         List<Exception> exceptions = Collections.synchronizedList(new ArrayList<>());
+
+        // 모든 사용자를 대기열에 등록
+        for (User user : users) {
+            waitingRoomService.enterQueue(show.getId(), user.getUserId());
+        }
 
         // when
         for (int i = 0; i < numberOfUsers; i++) {

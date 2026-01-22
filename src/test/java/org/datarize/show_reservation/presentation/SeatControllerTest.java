@@ -102,6 +102,13 @@ class SeatControllerTest extends ControllerTestSupport {
 
         HoldSeatRequest request = new HoldSeatRequest(user.getUserId(), List.of(seat1.getId(), seat2.getId()));
 
+        // 대기열 진입
+        RestAssuredMockMvc.given()
+            .when()
+            .post("/api/shows/{showId}/queue/enter?userId={userId}", show.getId(), user.getUserId())
+            .then()
+            .statusCode(HttpStatus.OK.value());
+
         // when
         HoldSeatResponse result = RestAssuredMockMvc.given()
             .contentType(MediaType.APPLICATION_JSON_VALUE)
@@ -127,6 +134,13 @@ class SeatControllerTest extends ControllerTestSupport {
 
         HoldSeatRequest request = new HoldSeatRequest(user.getUserId(), List.of(coupleSeat.getId()));
 
+        // 대기열 진입
+        RestAssuredMockMvc.given()
+            .when()
+            .post("/api/shows/{showId}/queue/enter?userId={userId}", show.getId(), user.getUserId())
+            .then()
+            .statusCode(HttpStatus.OK.value());
+
         // when
         ExtractableResponse<MockMvcResponse> result = RestAssuredMockMvc.given()
             .contentType(MediaType.APPLICATION_JSON_VALUE)
@@ -148,6 +162,13 @@ class SeatControllerTest extends ControllerTestSupport {
         Seat coupleSeat2 = seatRepository.save(new Seat(show, new Position(1, 20), SeatGrade.VIP, SeatType.COUPLE, SeatStatus.AVAILABLE));
 
         HoldSeatRequest request = new HoldSeatRequest(user.getUserId(), List.of(coupleSeat1.getId(), coupleSeat2.getId()));
+
+        // 대기열 진입
+        RestAssuredMockMvc.given()
+            .when()
+            .post("/api/shows/{showId}/queue/enter?userId={userId}", show.getId(), user.getUserId())
+            .then()
+            .statusCode(HttpStatus.OK.value());
 
         // when
         HoldSeatResponse result = RestAssuredMockMvc.given()
@@ -202,6 +223,13 @@ class SeatControllerTest extends ControllerTestSupport {
 
         HoldSeatRequest request = new HoldSeatRequest(user.getUserId(), List.of(seat.getId()));
 
+        // 대기열 진입
+        RestAssuredMockMvc.given()
+            .when()
+            .post("/api/shows/{showId}/queue/enter?userId={userId}", show.getId(), user.getUserId())
+            .then()
+            .statusCode(HttpStatus.OK.value());
+
         // when
         ExtractableResponse<MockMvcResponse> result = RestAssuredMockMvc.given()
             .contentType(MediaType.APPLICATION_JSON_VALUE)
@@ -222,6 +250,13 @@ class SeatControllerTest extends ControllerTestSupport {
         Seat seat = seatRepository.save(new Seat(show, new Position(1, 1), SeatGrade.VIP, SeatType.REGULAR, SeatStatus.AVAILABLE));
 
         HoldSeatRequest request = new HoldSeatRequest("nonexistent", List.of(seat.getId()));
+
+        // 대기열 진입 (존재하지 않는 사용자)
+        RestAssuredMockMvc.given()
+            .when()
+            .post("/api/shows/{showId}/queue/enter?userId={userId}", show.getId(), "nonexistent")
+            .then()
+            .statusCode(HttpStatus.OK.value());
 
         // when
         ExtractableResponse<MockMvcResponse> result = RestAssuredMockMvc.given()

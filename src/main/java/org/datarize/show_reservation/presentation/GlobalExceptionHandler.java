@@ -1,6 +1,7 @@
 package org.datarize.show_reservation.presentation;
 
 import org.datarize.show_reservation.common.exception.LockAcquisitionFailedException;
+import org.datarize.show_reservation.common.exception.NotInQueueException;
 import org.datarize.show_reservation.common.exception.RateLimitExceededException;
 import org.datarize.show_reservation.common.exception.SeatAlreadyTakenException;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
@@ -25,6 +26,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RateLimitExceededException.class)
     public ProblemDetail handleRateLimitExceededException(RateLimitExceededException e) {
+        return ProblemDetail.forStatusAndDetail(e.getErrorCode().getHttpStatus(), e.getMessage());
+    }
+
+    @ExceptionHandler(NotInQueueException.class)
+    public ProblemDetail handleNotInQueueException(NotInQueueException e) {
         return ProblemDetail.forStatusAndDetail(e.getErrorCode().getHttpStatus(), e.getMessage());
     }
 
