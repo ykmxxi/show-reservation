@@ -1,0 +1,74 @@
+groups:
+  - name: waiting-room-alerts
+    rules:
+      - alert: HighQueueSize
+        expr: sum(waiting_room_queue_size{application="show-reservation"}) > 500
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "대기열 사용자 500명 초과"
+          description: "대기열 크기가 {{ $value | printf \"%.0f\" }}명으로 500명을 초과했습니다. 서버 용량 증설 또는 승격 배치 크기 조정을 검토하세요."
+
+      - alert: CriticalQueueSize
+        expr: sum(waiting_room_queue_size{application="show-reservation"}) > 1000
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "대기열 사용자 1000명 초과 (긴급)"
+          description: "대기열 크기가 {{ $value | printf \"%.0f\" }}명으로 1000명을 초과했습니다. 즉각적인 조치가 필요합니다."
+
+      - alert: LongEstimatedWaitTime
+        expr: (sum(waiting_room_queue_size{application="show-reservation"}) / 10) * 30 > 120
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "예상 대기 시간 2분 초과"
+          description: "대기열 예상 대기 시간이 {{ $value | printf \"%.0f\" }}초로 2분을 초과했습니다. 사용자 경험 저하가 우려됩니다."
+
+      - alert: LowPromotionRate
+        expr: sum(waiting_room_queue_size{application="show-reservation"}) > 50 and sum(rate(waiting_room_promotion_total{application="show-reservation"}[5m])) == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "대기열 승격 정지"
+          description: "대기열에 {{ $value | printf \"%.0f\" }}명이 있으나 승격이 발생하지 않고 있습니다. 승격 스케줄러 또는 활성 사용자 상태를 확인하세요."
+
+      - alert: HighEnterApiLatency
+        expr: histogram_quantile(0.95, sum(rate(waiting_room_enter_duration_seconds_bucket{application="show-reservation"}[5m])) by (le)) > 1
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "대기열 진입 API P95 지연 1초 초과"
+          description: "대기열 진입 API의 P95 응답시간이 {{ $value | humanizeDuration }}으로 1초를 초과했습니다. Redis 연결 또는 네트워크 상태를 확인하세요."
+
+      - alert: HighQueueEnterFailureRate
+        expr: sum(rate(waiting_room_enter_total{result=~"waiting_new|waiting_existing", application="show-reservation"}[5m])) / sum(rate(waiting_room_enter_total{application="show-reservation"}[5m])) > 0.8
+        for: 5m
+        labels:
+          severity: info
+        annotations:
+          summary: "대기열 진입률 80% 초과"
+          description: "전체 진입 요청 중 {{ $value | humanizePercentage }}가 대기열에 진입하고 있습니다. 활성 사용자 수 제한을 검토하세요."
+
+      - alert: ActiveUsersNearCapacity
+        expr: sum(waiting_room_active_users{application="show-reservation"}) / 100 > 0.9
+        for: 2m
+        labels:
+          severity: info
+        annotations:
+          summary: "활성 사용자 용량 90% 도달"
+          description: "활성 사용자가 {{ $value | humanizePercentage }} 용량에 도달했습니다. 대기열 발생 가능성이 높습니다."
+
+      - alert: NoQueueMetrics
+        expr: absent(waiting_room_enter_total{application="show-reservation"}) == 1
+        for: 10m
+        labels:
+          severity: info
+        annotations:
+          summary: "대기열 메트릭 없음"
+          description: "10분 동안 대기열 관련 메트릭이 수집되지 않았습니다. 애플리케이션 상태를 확인하세요."

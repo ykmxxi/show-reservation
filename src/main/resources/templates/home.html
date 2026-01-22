@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/default :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>공연 예약 시스템</title>
+</head>
+<body>
+<main>
+    <div class="text-center py-5">
+        <h1 class="display-4 mb-4">공연 예약 시스템</h1>
+        <p class="lead text-muted mb-5">원하는 공연을 선택하고 좌석을 예약하세요.</p>
+
+        <div class="row justify-content-center g-4">
+            <div class="col-md-4">
+                <div class="card h-100 text-center p-4">
+                    <div class="card-body">
+                        <h3 class="h5 mb-3">공연 둘러보기</h3>
+                        <p class="text-muted mb-4">예약 가능한 공연 목록을 확인하세요.</p>
+                        <a th:href="@{/shows}" class="btn btn-primary">공연 목록</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4" th:if="${session.userId == null}">
+                <div class="card h-100 text-center p-4">
+                    <div class="card-body">
+                        <h3 class="h5 mb-3">시작하기</h3>
+                        <p class="text-muted mb-4">로그인하고 예약을 시작하세요.</p>
+                        <a th:href="@{/user/login}" class="btn btn-outline-primary me-2">로그인</a>
+                        <a th:href="@{/user/register}" class="btn btn-outline-secondary">회원가입</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4" th:if="${session.userId != null}">
+                <div class="card h-100 text-center p-4">
+                    <div class="card-body">
+                        <h3 class="h5 mb-3">내 예약</h3>
+                        <p class="text-muted mb-4">예약 내역을 확인하세요.</p>
+                        <a th:href="@{/my/reservations}" class="btn btn-outline-primary">예약 내역</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${not #lists.isEmpty(shows)}" class="mt-5">
+        <h2 class="h4 mb-4">인기 공연</h2>
+        <div class="row g-4">
+            <div class="col-md-4" th:each="show : ${shows}">
+                <div class="card show-card h-100" th:onclick="'location.href=\'/shows/' + ${show.id} + '/queue\''">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${show.title}">공연 제목</h5>
+                        <p class="card-text">
+                            <span th:text="${show.date}">2024-01-01</span>
+                            <span th:text="${show.round} + '회차'">1회차</span>
+                        </p>
+                        <span class="badge bg-success" th:if="${show.earlyBirdDiscount}">조조 할인</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

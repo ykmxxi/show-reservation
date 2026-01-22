@@ -1,4 +1,7 @@
 spring:
+  cloud:
+    compatibility-verifier:
+      enabled: false
   datasource:
     url: jdbc:mysql://localhost:3306/show_reservation?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul
     username: datarize

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/default :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>예약 확인</title>
+</head>
+<body>
+<main>
+    <h1 class="h3 mb-4">예약 확인</h1>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${error}">오류 메시지</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">공연 정보</h5>
+                </div>
+                <div class="card-body">
+                    <h4 th:text="${show.title}">공연 제목</h4>
+                    <p class="text-muted mb-0">
+                        <span th:text="${#temporals.format(show.date, 'yyyy년 MM월 dd일')}">2024년 01월 01일</span>
+                        <span th:text="${#temporals.format(show.time, 'HH:mm')}">14:00</span>
+                        <span th:text="${show.round} + '회차'">1회차</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">선택한 좌석</h5>
+                </div>
+                <div class="card-body">
+                    <div th:if="${#lists.isEmpty(heldSeats)}" class="text-center py-3">
+                        <p class="text-muted mb-0">선택한 좌석이 없습니다.</p>
+                        <a th:href="@{/shows/{id}/seats(id=${show.id})}" class="btn btn-primary mt-2">좌석 선택하기</a>
+                    </div>
+
+                    <table th:unless="${#lists.isEmpty(heldSeats)}" class="table">
+                        <thead>
+                            <tr>
+                                <th>좌석</th>
+                                <th>등급</th>
+                                <th class="text-end">가격</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="seat : ${heldSeats}">
+                                <td th:text="${seat.row + '행 ' + seat.column + '열'}">1행 1열</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${'badge-' + seat.grade.name().toLowerCase()}"
+                                          th:text="${seat.grade}">VIP</span>
+                                </td>
+                                <td class="text-end" th:text="${#numbers.formatInteger(seat.price, 0, 'COMMA')} + '원'">150,000원</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card" th:unless="${#lists.isEmpty(heldSeats)}">
+                <div class="card-header">
+                    <h5 class="mb-0">결제 정보</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/shows/{id}/checkout(id=${show.id})}" method="post">
+                        <div class="mb-3">
+                            <label for="cardCompany" class="form-label">결제 카드사</label>
+                            <select class="form-select" id="cardCompany" name="cardCompany" required>
+                                <option value="">카드사를 선택하세요</option>
+                                <th:block th:each="card : ${cardCompanies}">
+                                    <option th:value="${card}" th:text="${card.name()}">신한</option>
+                                </th:block>
+                            </select>
+                            <div class="form-text">신한, KB, 우리카드는 제휴 할인이 적용됩니다.</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100">결제하기</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 1rem;">
+                <div class="card-header">
+                    <h5 class="mb-0">결제 금액</h5>
+                </div>
+                <div class="card-body">
+                    <div class="price-summary">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>상품 금액</span>
+                            <span th:text="${#numbers.formatInteger(originalPrice, 0, 'COMMA')} + '원'">300,000원</span>
+                        </div>
+
+                        <hr>
+
+                        <div class="mb-2">
+                            <strong>적용 가능 할인</strong>
+                        </div>
+
+                        <div th:if="${show.earlyBirdDiscount}" class="d-flex justify-content-between mb-1 text-success">
+                            <span>조조 할인 (10%)</span>
+                            <span class="discount" th:text="'-' + ${#numbers.formatInteger(originalPrice * 0.1, 0, 'COMMA')} + '원'">-30,000원</span>
+                        </div>
+
+                        <div th:if="${isYouth}" class="d-flex justify-content-between mb-1 text-success">
+                            <span>청소년 할인 (20%)</span>
+                            <span class="discount">적용 예정</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-1 text-success">
+                            <span>카드사 할인 (5%)</span>
+                            <span class="discount">제휴 카드 선택 시</span>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between">
+                            <strong>예상 결제 금액</strong>
+                            <span class="final-price" th:text="${#numbers.formatInteger(originalPrice, 0, 'COMMA')} + '원~'">300,000원~</span>
+                        </div>
+                        <small class="text-muted">* 최종 금액은 할인 적용 후 확정됩니다.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

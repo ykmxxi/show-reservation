@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/default :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>대기열</title>
+</head>
+<body>
+<main>
+    <div class="text-center py-5">
+        <h1 class="h3 mb-4" th:text="${show.title}">공연 제목</h1>
+
+        <div id="queue-status" class="mb-4">
+            <div id="waiting-view" th:classappend="${queueStatus.status.name() == 'ACTIVE'} ? 'd-none' : ''">
+                <p class="queue-status text-muted mb-2">대기 중</p>
+                <p class="queue-position" id="queue-position" th:text="${queueStatus.position}">123</p>
+                <p class="text-muted">번째</p>
+                <p class="mt-3">
+                    <span class="text-muted">예상 대기 시간: </span>
+                    <strong id="estimated-wait" th:text="${queueStatus.estimatedWaitSeconds != null ? (queueStatus.estimatedWaitSeconds / 60) + '분' : '-'}">5분</strong>
+                </p>
+            </div>
+
+            <div id="active-view" th:classappend="${queueStatus.status.name() != 'ACTIVE'} ? 'd-none' : ''">
+                <div class="alert alert-success" role="alert">
+                    <h4 class="alert-heading">입장 가능!</h4>
+                    <p>지금 좌석을 선택할 수 있습니다.</p>
+                </div>
+                <a th:href="@{/shows/{id}/seats(id=${show.id})}" class="btn btn-primary btn-lg">좌석 선택하기</a>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title">공연 정보</h5>
+                <p class="card-text">
+                    <span th:text="${#temporals.format(show.date, 'yyyy년 MM월 dd일')}">2024년 01월 01일</span>
+                    <span th:text="${#temporals.format(show.time, 'HH:mm')}">14:00</span>
+                    <span th:text="${show.round} + '회차'">1회차</span>
+                </p>
+                <span class="badge bg-success" th:if="${show.earlyBirdDiscount}">조조 할인 적용</span>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a th:href="@{/shows}" class="btn btn-outline-secondary">다른 공연 보기</a>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const showId = [[${show.id}]];
+        const userId = [[${session.userId}]];
+        const isActive = [[${queueStatus.status.name() == 'ACTIVE'}]];
+    </script>
+    <script th:src="@{/js/queue-polling.js}"></script>
+</main>
+</body>
+</html>

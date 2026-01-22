@@ -1,0 +1,278 @@
+/* Seat Map Styles */
+.seat-map-container {
+    overflow-x: auto;
+    padding: 1rem;
+}
+
+.seat-map {
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+    gap: 4px;
+    min-width: 600px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* Stage */
+.stage {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-align: center;
+    padding: 1rem;
+    border-radius: 8px 8px 0 0;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    margin-bottom: 1.5rem;
+}
+
+/* Seat Base Style */
+.seat {
+    width: 100%;
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.6rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.seat:hover:not(.reserved):not(.held):not(.selected) {
+    transform: scale(1.1);
+    z-index: 1;
+}
+
+/* Seat Grades */
+.seat.vip {
+    background-color: #9c27b0;
+    color: white;
+}
+
+.seat.r {
+    background-color: #2196f3;
+    color: white;
+}
+
+.seat.s {
+    background-color: #4caf50;
+    color: white;
+}
+
+.seat.a {
+    background-color: #ff9800;
+    color: white;
+}
+
+/* Seat States */
+.seat.available {
+    opacity: 0.9;
+}
+
+.seat.available:hover {
+    opacity: 1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.seat.selected {
+    outline: 3px solid #212529;
+    outline-offset: 1px;
+    box-shadow: 0 0 12px rgba(33, 37, 41, 0.5);
+}
+
+.seat.held {
+    background-color: #6c757d !important;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.seat.reserved {
+    background-color: #343a40 !important;
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+.seat.reserved::after {
+    content: '×';
+    position: absolute;
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* Couple Seat Indicator */
+.seat.couple::before {
+    content: '♥';
+    position: absolute;
+    top: -2px;
+    right: 1px;
+    font-size: 0.5rem;
+    color: #e91e63;
+}
+
+.seat.couple.selected::before {
+    color: #fff;
+}
+
+/* Seat Legend */
+.seat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.legend-color {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+}
+
+.legend-color.vip {
+    background-color: #9c27b0;
+}
+
+.legend-color.r {
+    background-color: #2196f3;
+}
+
+.legend-color.s {
+    background-color: #4caf50;
+}
+
+.legend-color.a {
+    background-color: #ff9800;
+}
+
+.legend-color.held {
+    background-color: #6c757d;
+}
+
+.legend-color.reserved {
+    background-color: #343a40;
+}
+
+.legend-color.couple {
+    background-color: #e91e63;
+}
+
+/* Row Labels */
+.row-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 0.75rem;
+}
+
+/* Selected Seats Info */
+.selected-seats-info {
+    position: sticky;
+    bottom: 0;
+    background: white;
+    border-top: 1px solid #dee2e6;
+    padding: 1rem;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.selected-seat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    margin: 0.25rem;
+}
+
+.selected-seat-badge.vip {
+    background-color: #9c27b0;
+    color: white;
+}
+
+.selected-seat-badge.r {
+    background-color: #2196f3;
+    color: white;
+}
+
+.selected-seat-badge.s {
+    background-color: #4caf50;
+    color: white;
+}
+
+.selected-seat-badge.a {
+    background-color: #ff9800;
+    color: white;
+}
+
+/* Timer Overlay */
+.timer-overlay {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    background: white;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+}
+
+.timer-overlay .timer-label {
+    font-size: 0.75rem;
+    color: #6c757d;
+    margin-bottom: 0.25rem;
+}
+
+.timer-overlay .timer-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #dc3545;
+}
+
+.timer-overlay .timer-value.safe {
+    color: #198754;
+}
+
+.timer-overlay .timer-value.warning {
+    color: #ffc107;
+    animation: blink 1s linear infinite;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .seat-map {
+        gap: 2px;
+        min-width: 400px;
+    }
+
+    .seat {
+        font-size: 0.5rem;
+    }
+
+    .seat-legend {
+        gap: 0.5rem;
+    }
+
+    .legend-item {
+        font-size: 0.75rem;
+    }
+
+    .legend-color {
+        width: 16px;
+        height: 16px;
+    }
+}

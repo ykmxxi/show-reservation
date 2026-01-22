@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/default :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>회원가입</title>
+</head>
+<body>
+<main>
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card">
+                <div class="card-body p-4">
+                    <h2 class="card-title text-center mb-4">회원가입</h2>
+
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <span th:text="${error}">오류 메시지</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <form th:action="@{/user/register}" method="post">
+                        <div class="mb-3">
+                            <label for="userId" class="form-label">사용자 ID</label>
+                            <input type="text" class="form-control" id="userId" name="userId"
+                                   required minlength="3" maxlength="20"
+                                   placeholder="영문, 숫자 3-20자">
+                            <div class="form-text">로그인에 사용할 고유 ID입니다.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label">이름</label>
+                            <input type="text" class="form-control" id="name" name="name"
+                                   required placeholder="실명을 입력하세요">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="birthDate" class="form-label">생년월일</label>
+                            <input type="date" class="form-control" id="birthDate" name="birthDate"
+                                   required>
+                            <div class="form-text">만 19세 미만은 청소년 할인이 적용됩니다.</div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">회원가입</button>
+                            <a th:href="@{/user/login}" class="btn btn-outline-secondary">이미 계정이 있으신가요?</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

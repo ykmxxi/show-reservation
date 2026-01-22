@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/default :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>좌석 선택</title>
+</head>
+<body>
+<main>
+    <link th:href="@{/css/seat-map.css}" rel="stylesheet">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1" th:text="${show.title}">공연 제목</h1>
+            <p class="text-muted mb-0">
+                <span th:text="${#temporals.format(show.date, 'yyyy년 MM월 dd일')}">2024년 01월 01일</span>
+                <span th:text="${#temporals.format(show.time, 'HH:mm')}">14:00</span>
+                <span th:text="${show.round} + '회차'">1회차</span>
+            </p>
+        </div>
+        <div class="timer-overlay" id="timer-container" style="display: none;">
+            <div class="timer-label">선택 제한 시간</div>
+            <div class="timer-value safe" id="timer">05:00</div>
+        </div>
+    </div>
+
+    <div class="stage">STAGE</div>
+
+    <div class="seat-map-container">
+        <div class="seat-map" id="seat-map">
+            <th:block th:each="rowNum : ${#numbers.sequence(1, 20)}">
+                <th:block th:each="colNum : ${#numbers.sequence(1, 20)}">
+                    <th:block th:each="seat : ${seats}" th:if="${seat.row == rowNum && seat.column == colNum}">
+                        <button type="button"
+                                class="seat"
+                                th:classappend="${seat.grade.name().toLowerCase()} + ' ' + ${seat.status.name().toLowerCase()} + ' ' + (${seat.type.name() == 'COUPLE'} ? 'couple' : '')"
+                                th:data-seat-id="${seat.id}"
+                                th:data-row="${seat.row}"
+                                th:data-column="${seat.column}"
+                                th:data-grade="${seat.grade}"
+                                th:data-type="${seat.type}"
+                                th:data-status="${seat.status}"
+                                th:data-price="${seat.price}"
+                                th:disabled="${seat.status.name() != 'AVAILABLE'}"
+                                th:title="${seat.row + '행 ' + seat.column + '열 (' + seat.grade + ') - ' + #numbers.formatInteger(seat.price, 0, 'COMMA') + '원'}">
+                            <span th:text="${seat.row + '-' + seat.column}">1-1</span>
+                        </button>
+                    </th:block>
+                </th:block>
+            </th:block>
+        </div>
+    </div>
+
+    <div class="seat-legend">
+        <div class="legend-item">
+            <div class="legend-color vip"></div>
+            <span>VIP <span th:text="${#numbers.formatInteger(show.vipPrice, 0, 'COMMA')} + '원'">150,000원</span></span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color r"></div>
+            <span>R <span th:text="${#numbers.formatInteger(show.rPrice, 0, 'COMMA')} + '원'">120,000원</span></span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color s"></div>
+            <span>S <span th:text="${#numbers.formatInteger(show.sPrice, 0, 'COMMA')} + '원'">90,000원</span></span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color a"></div>
+            <span>A <span th:text="${#numbers.formatInteger(show.aPrice, 0, 'COMMA')} + '원'">60,000원</span></span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color held"></div>
+            <span>임시 배정</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color reserved"></div>
+            <span>예약 완료</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color couple"></div>
+            <span>커플석 (함께 선택)</span>
+        </div>
+    </div>
+
+    <div class="selected-seats-info mt-4" id="selected-info" style="display: none;">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h5 class="mb-2">선택한 좌석</h5>
+                <div id="selected-seats-list"></div>
+            </div>
+            <div class="col-md-3">
+                <p class="mb-1 text-muted">총 금액</p>
+                <p class="h4 mb-0" id="total-price">0원</p>
+            </div>
+            <div class="col-md-3 text-end">
+                <button type="button" class="btn btn-primary btn-lg" id="hold-btn" disabled>
+                    좌석 선택 완료
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-3" role="alert">
+        <strong>안내</strong>
+        <ul class="mb-0">
+            <li>최대 5개까지 좌석을 선택할 수 있습니다.</li>
+            <li>커플석(각 행 19-20열)은 반드시 함께 선택해야 합니다.</li>
+            <li>좌석 선택 후 5분 내에 결제를 완료해야 합니다.</li>
+        </ul>
+    </div>
+
+    <script th:inline="javascript">
+        const showId = [[${show.id}]];
+        const userId = [[${userId}]];
+        const seatsData = [[${seats}]];
+    </script>
+    <script th:src="@{/js/seat-selection.js}"></script>
+</main>
+</body>
+</html>

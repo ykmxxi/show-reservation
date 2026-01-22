@@ -1,0 +1,181 @@
+/* Common Styles */
+:root {
+    --primary-color: #0d6efd;
+    --success-color: #198754;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --vip-color: #9c27b0;
+    --r-color: #2196f3;
+    --s-color: #4caf50;
+    --a-color: #ff9800;
+}
+
+body {
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Card Styles */
+.card {
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* Show Card */
+.show-card {
+    cursor: pointer;
+}
+
+.show-card .card-title {
+    font-weight: 600;
+}
+
+.show-card .badge {
+    font-size: 0.75rem;
+}
+
+/* Price Table */
+.price-table td {
+    padding: 0.25rem 0.5rem;
+}
+
+/* Alert Custom */
+.alert-dismissible .btn-close {
+    padding: 1rem;
+}
+
+/* Form Styles */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* Button Styles */
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* Badge Styles */
+.badge-vip {
+    background-color: var(--vip-color);
+}
+
+.badge-r {
+    background-color: var(--r-color);
+}
+
+.badge-s {
+    background-color: var(--s-color);
+}
+
+.badge-a {
+    background-color: var(--a-color);
+}
+
+/* Loading Spinner */
+.loading-spinner {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Queue Position */
+.queue-position {
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.queue-status {
+    font-size: 1.5rem;
+    font-weight: 500;
+}
+
+/* Timer */
+.timer {
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--danger-color);
+}
+
+.timer.warning {
+    animation: blink 1s linear infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0.5; }
+}
+
+/* Reservation Info */
+.reservation-card {
+    border-left: 4px solid var(--primary-color);
+}
+
+.reservation-card.cancelled {
+    border-left-color: var(--danger-color);
+    opacity: 0.7;
+}
+
+/* Price Summary */
+.price-summary {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.price-summary .discount {
+    color: var(--danger-color);
+}
+
+.price-summary .final-price {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+/* Navbar Custom */
+.navbar-brand {
+    font-weight: 700;
+}
+
+.nav-link.btn-link {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+}
+
+.nav-link.btn-link:hover {
+    color: #fff;
+}
+
+/* Footer */
+.footer {
+    border-top: 1px solid #dee2e6;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .queue-position {
+        font-size: 3rem;
+    }
+
+    .timer {
+        font-size: 1.5rem;
+    }
+}
