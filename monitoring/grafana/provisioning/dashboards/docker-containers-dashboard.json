@@ -90,8 +90,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(container_cpu_usage_seconds_total{name=~\".+\"}[1m])) by (name)",
-          "legendFormat": "{{name}}",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{id=~\"/docker/[a-f0-9]+\"}[1m])) by (id)",
+          "legendFormat": "{{id}}",
           "refId": "A"
         }
       ],
@@ -179,8 +179,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "container_memory_working_set_bytes{name=~\".+\"}",
-          "legendFormat": "{{name}}",
+          "expr": "container_memory_working_set_bytes{id=~\"/docker/[a-f0-9]+\"}",
+          "legendFormat": "{{id}}",
           "refId": "A"
         }
       ],
@@ -268,8 +268,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(container_network_receive_bytes_total{name=~\".+\"}[1m])) by (name)",
-          "legendFormat": "{{name}} - Receive",
+          "expr": "sum(rate(container_network_receive_bytes_total{id=~\"/docker/[a-f0-9]+\"}[1m])) by (id)",
+          "legendFormat": "{{id}} - Receive",
           "refId": "A"
         },
         {
@@ -277,8 +277,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(container_network_transmit_bytes_total{name=~\".+\"}[1m])) by (name)",
-          "legendFormat": "{{name}} - Transmit",
+          "expr": "sum(rate(container_network_transmit_bytes_total{id=~\"/docker/[a-f0-9]+\"}[1m])) by (id)",
+          "legendFormat": "{{id}} - Transmit",
           "refId": "B"
         }
       ],
@@ -366,8 +366,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "container_fs_usage_bytes{name=~\".+\"}",
-          "legendFormat": "{{name}}",
+          "expr": "container_fs_usage_bytes{id=~\"/docker/[a-f0-9]+\"}",
+          "legendFormat": "{{id}}",
           "refId": "A"
         }
       ],
@@ -379,7 +379,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "MySQL 컨테이너의 CPU 사용량",
+      "description": "전체 Docker 컨테이너의 CPU 사용량",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -432,12 +432,12 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(container_cpu_usage_seconds_total{name=\"show_reservation_mysql\"}[1m]))",
-          "legendFormat": "MySQL CPU",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{id=~\"/docker/[a-f0-9]+\"}[1m]))",
+          "legendFormat": "Total Docker CPU",
           "refId": "A"
         }
       ],
-      "title": "MySQL Container CPU",
+      "title": "Total Docker CPU",
       "type": "stat"
     },
     {
@@ -445,7 +445,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "MySQL 컨테이너의 메모리 사용량",
+      "description": "전체 Docker 컨테이너의 메모리 사용량",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -498,12 +498,12 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "container_memory_working_set_bytes{name=\"show_reservation_mysql\"}",
-          "legendFormat": "MySQL Memory",
+          "expr": "sum(container_memory_working_set_bytes{id=~\"/docker/[a-f0-9]+\"})",
+          "legendFormat": "Total Docker Memory",
           "refId": "A"
         }
       ],
-      "title": "MySQL Container Memory",
+      "title": "Total Docker Memory",
       "type": "stat"
     },
     {
@@ -511,7 +511,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "App 컨테이너의 CPU 사용량",
+      "description": "실행 중인 Docker 컨테이너 수",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -564,12 +564,12 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(container_cpu_usage_seconds_total{name=\"show_reservation_app\"}[1m]))",
-          "legendFormat": "App CPU",
+          "expr": "count(container_cpu_usage_seconds_total{id=~\"/docker/[a-f0-9]+\"})",
+          "legendFormat": "Container Count",
           "refId": "A"
         }
       ],
-      "title": "App Container CPU",
+      "title": "Running Containers",
       "type": "stat"
     },
     {
@@ -577,7 +577,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "App 컨테이너의 메모리 사용량",
+      "description": "가장 높은 메모리 사용량의 컨테이너",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -630,12 +630,12 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "container_memory_working_set_bytes{name=\"show_reservation_app\"}",
-          "legendFormat": "App Memory",
+          "expr": "max(container_memory_working_set_bytes{id=~\"/docker/[a-f0-9]+\"})",
+          "legendFormat": "Max Container Memory",
           "refId": "A"
         }
       ],
-      "title": "App Container Memory",
+      "title": "Max Container Memory",
       "type": "stat"
     }
   ],

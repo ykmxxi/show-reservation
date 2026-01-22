@@ -48,6 +48,11 @@ management:
   metrics:
     tags:
       application: show-reservation
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 10ms, 50ms, 100ms, 200ms, 500ms, 1s, 5s
 
 server:
   tomcat:
