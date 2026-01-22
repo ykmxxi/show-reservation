@@ -66,14 +66,16 @@ resilience4j:
   circuitbreaker:
     instances:
       redisLock:
-        slidingWindowSize: 10
-        failureRateThreshold: 50
+        slidingWindowSize: 100
+        failureRateThreshold: 80
         waitDurationInOpenState: 30s
-        permittedNumberOfCallsInHalfOpenState: 3
+        permittedNumberOfCallsInHalfOpenState: 5
         automaticTransitionFromOpenToHalfOpenEnabled: true
+        ignoreExceptions:
+          - org.datarize.show_reservation.common.exception.SeatAlreadyTakenException
   ratelimiter:
     instances:
       seatHoldApi:
-        limitForPeriod: 5
+        limitForPeriod: 100
         limitRefreshPeriod: 10s
         timeoutDuration: 0s
