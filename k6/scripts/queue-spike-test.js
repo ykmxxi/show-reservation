@@ -62,32 +62,32 @@ const successByGrade = {
 };
 
 // ============================================================================
-// 테스트 옵션
+// 테스트 옵션 - 고부하 버전 (1000 VU)
 // ============================================================================
 export const options = {
     stages: [
-        { duration: '30s', target: 100 },   // Warm-up: 오픈 전 브라우징
-        { duration: '10s', target: 500 },   // Spike: 티켓팅 오픈
-        { duration: '2m', target: 500 },    // Peak: 피크 유지
-        { duration: '30s', target: 150 },   // Decline: 좌석 소진
-        { duration: '1m', target: 100 },    // Tail: 후발 주자
+        { duration: '20s', target: 200 },   // Warm-up: 빠른 예열
+        { duration: '5s', target: 1000 },   // Spike: 급격한 스파이크 (5초 만에 1000 VU)
+        { duration: '3m', target: 1000 },   // Peak: 피크 유지 (3분)
+        { duration: '30s', target: 300 },   // Decline: 좌석 소진 후 감소
+        { duration: '30s', target: 100 },   // Tail: 후발 주자
         { duration: '20s', target: 0 },     // Cool-down: 종료
     ],
     thresholds: {
         // Queue SLA
-        'queue_enter_duration_ms': ['p(95)<1000'],
-        'queue_wait_time_ms': ['p(95)<60000'],      // 95%가 1분 이내 대기
+        'queue_enter_duration_ms': ['p(95)<2000'],   // 부하 증가로 완화
+        'queue_wait_time_ms': ['p(95)<60000'],       // 95%가 1분 이내 대기
 
         // E2E SLA
-        'e2e_duration_ms': ['p(95)<120000'],        // 2분 이내 전체 프로세스
-        'http_req_duration': ['p(95)<3000', 'p(99)<5000'],
-        'hold_duration_ms': ['p(95)<2000'],
+        'e2e_duration_ms': ['p(95)<120000'],         // 2분 이내 전체 프로세스
+        'http_req_duration': ['p(95)<5000', 'p(99)<10000'],  // 부하 증가로 완화
+        'hold_duration_ms': ['p(95)<3000'],          // 부하 증가로 완화
 
         // System Stability
         'system_error_rate': ['rate<0.01'],
-        'system_error': ['count<50'],
-        'timeout_error': ['count<20'],
-        'connection_error': ['count<10'],
+        'system_error': ['count<100'],               // 부하 증가로 완화
+        'timeout_error': ['count<50'],               // 부하 증가로 완화
+        'connection_error': ['count<20'],            // 부하 증가로 완화
 
         // Business - 최소 50건 성공
         'ticketing_success': ['count>=50'],
@@ -97,9 +97,9 @@ export const options = {
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
 const SHOW_ID = __ENV.SHOW_ID || '1';
 const CARD_COMPANIES = ['SHINHAN', 'KB', 'WOORI', 'OTHER'];
-const MAX_VUS = 500;
-const MAX_POLL_ATTEMPTS = 60;       // 최대 60회 폴링
-const POLL_INTERVAL_MS = 1000;      // 1초마다 폴링
+const MAX_VUS = 1000;                       // 500 → 1000으로 증가
+const MAX_POLL_ATTEMPTS = 60;               // 최대 60회 폴링
+const POLL_INTERVAL_MS = 1000;              // 1초마다 폴링
 
 // ============================================================================
 // 좌석 선택 함수
@@ -446,8 +446,8 @@ export default function (data) {
 
     e2eDuration.add(Date.now() - e2eStart);
 
-    // Rate limit 고려하여 약간의 대기
-    sleep(randomIntBetween(0.5, 2));
+    // 더 공격적인 요청 (0.1 ~ 0.5초 대기)
+    sleep(randomIntBetween(0.1, 0.5));
 }
 
 // ============================================================================
